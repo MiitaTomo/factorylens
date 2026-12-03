@@ -1,35 +1,61 @@
-# React + TypeScript + Vite
+# FactoryLens
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+架空の工場「第1工場」の設備状態・生産実績・異常を可視化する、運用支援ダッシュボードです。
+（データはすべてダミーです）
 
-Currently, two official plugins are available:
+<!-- TODO: 完成したらスクリーンショットとデプロイ先URLを載せる -->
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 作った背景
 
-## React Compiler
+<!-- TODO: 業務で感じた課題と、このアプリで何を解決したかったかを書く（面接で一番聞かれる部分） -->
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## 主な機能
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+- ダッシュボード: 生産数・稼働率・不良率などのKPI、推移グラフ
+- 設備一覧: 状態・ラインで絞り込み、検索、並び替え
+- 設備詳細: 温度・振動の時系列グラフ（しきい値表示）、アラート履歴
+- アラート: 重要度で絞り込み、対応済みの管理
 
-## Expanding the Oxlint configuration
+## 技術スタック
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+| 分類 | 使用技術 |
+| --- | --- |
+| フレームワーク | React 19 / TypeScript / Vite |
+| ルーティング | React Router |
+| スタイル | Tailwind CSS |
+| グラフ | Recharts |
+| テスト | Vitest / Testing Library |
+| 品質管理 | oxlint / Prettier / GitHub Actions |
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## 起動方法
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | 開発サーバー起動 |
+| `npm run build` | 本番ビルド |
+| `npm run lint` | コードのチェック |
+| `npm test` | テスト（変更を監視して再実行） |
+| `npm run format` | コード整形 |
+
+## ディレクトリ構成
+
+```
+src/
+  app/          ルーティング定義
+  components/   共通部品（layout: レイアウト, ui: ボタン・カード等）
+  pages/        各ページ
+  features/     機能ごとの部品・カスタムフック
+  api/          データ取得（現在はダミーデータ）
+  mocks/        ダミーデータ生成
+  types/        型定義
+  utils/        フォーマット等の関数
+```
+
+## 工夫した点
+
+<!-- TODO: 実装しながら書き足す -->
