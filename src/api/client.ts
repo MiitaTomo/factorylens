@@ -1,29 +1,48 @@
-import type { Alert, Equipment, SensorRecord } from '@/types/domain'
+import {
+  generateAlerts,
+  generateEquipment,
+  generateSensorRecords,
+  randomInt,
+} from '@/mocks/generators'
+import { type Alert, type Equipment, type SensorRecord } from '@/types/domain'
 
 // データ取得の窓口。画面側はこのファイルの関数だけを使う
 // 今はダミーデータを返すが、将来本物の API に差し替えるときはここだけ直せば済む
 
-// TODO: 300〜800ms ランダムに待つ関数を作り、通信しているように見せる
-// TODO: mocks/generators.ts のデータを使って各関数を実装する
+const equipmentData = generateEquipment()
+const sensorData = generateSensorRecords(equipmentData)
+const alertData = generateAlerts(equipmentData)
+
+function delay(): Promise<void> {
+  const ms = randomInt(300, 800)
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
 
 export async function fetchEquipmentList(): Promise<Equipment[]> {
-  throw new Error('未実装: fetchEquipmentList')
+  await delay()
+  return equipmentData
 }
 
 export async function fetchEquipment(
   id: string,
 ): Promise<Equipment | undefined> {
-  void id
-  throw new Error('未実装: fetchEquipment')
+  await delay()
+  const equipment = equipmentData.find((eq) => eq.id === id)
+  return equipment
 }
 
 export async function fetchSensorRecords(
   equipmentId?: string,
 ): Promise<SensorRecord[]> {
-  void equipmentId
-  throw new Error('未実装: fetchSensorRecords')
+  await delay()
+  if (equipmentId === undefined) {
+    return sensorData
+  }
+
+  return sensorData.filter((r) => r.equipmentId === equipmentId)
 }
 
 export async function fetchAlerts(): Promise<Alert[]> {
-  throw new Error('未実装: fetchAlerts')
+  await delay()
+  return alertData
 }
