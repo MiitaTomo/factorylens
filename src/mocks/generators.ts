@@ -4,6 +4,7 @@ import type {
   EquipmentStatus,
   Line,
   SensorRecord,
+  AlertSeverity,
 } from '@/types/domain'
 
 // ダミーデータの生成。実在の工場・設備名は使わないこと
@@ -29,6 +30,32 @@ const STATUSES: EquipmentStatus[] = [
 
 export const TEMPERATURE_THRESHOLD = 75 // ℃
 export const VIBRATION_THRESHOLD = 4.5 // mm/s
+
+const SEVERITIES: AlertSeverity[] = [
+  'critical',
+  'warning',
+  'warning',
+  'info',
+  'info',
+  'info',
+]
+const ALERT_MESSAGES: Record<AlertSeverity, string[]> = {
+  critical: [
+    '温度が上限を超えました',
+    '設備が緊急停止しました',
+    '振動値が危険域に達しました',
+  ],
+  warning: [
+    '温度が上昇傾向です',
+    '振動値が上昇しています',
+    '不良率が基準を超えています',
+  ],
+  info: [
+    '定期保守の時期が近づいています',
+    '稼働を再開しました',
+    '段取り替えが完了しました',
+  ],
+}
 
 function pickRandom<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)]
@@ -78,7 +105,6 @@ export function generateEquipment(): Equipment[] {
 
 const HOURS = 7 * 24
 
-
 export function generateSensorRecords(equipment: Equipment[]): SensorRecord[] {
   const result: SensorRecord[] = []
   equipment.forEach((eq) => {
@@ -110,8 +136,24 @@ export function generateSensorRecords(equipment: Equipment[]): SensorRecord[] {
   return result
 }
 
-// TODO: 約50件のアラートを作る（重要度・対応済みかどうかをランダムに）
+const ALERT_COUNT = 50
+
 export function generateAlerts(equipment: Equipment[]): Alert[] {
-  void equipment // 実装したらこの行は消す
-  return []
+  const result: Alert[] = []
+
+  for (let i = 0; i < ALERT_COUNT; i++) {
+    const severity = pickRandom(SEVERITIES)
+    result.push({
+      id: `ALT-${String(i + 1).padStart(3, '0')}`,
+      equipmentId: pickRandom(equipment).id,
+      severity,
+      message: pickRandom(ALERT_MESSAGES[severity]),
+      occurredAt: hoursAgo(randomInt(0, HOURS - 1)),
+      resolved: Math.random() < 0.7,
+    })
+  }
+
+  result.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
+
+  return result
 }
