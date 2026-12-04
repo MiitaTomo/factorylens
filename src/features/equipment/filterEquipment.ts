@@ -1,0 +1,19 @@
+import type { Equipment } from '@/types/domain'
+
+export type EquipmentFilter = {
+  status: string
+  line: string
+  keyword: string
+}
+
+export function filterEquipment(
+  list: Equipment[],
+  filter: EquipmentFilter,
+): Equipment[] {
+  return list.filter((eq) => {
+    if (filter.status !== 'all' && eq.status !== filter.status) return false
+    if (filter.line !== 'all' && eq.line !== filter.line) return false
+    if (filter.keyword !== '' && !eq.name.includes(filter.keyword)) return false
+    return true
+  })
+}
