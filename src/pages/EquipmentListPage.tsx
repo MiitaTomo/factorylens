@@ -7,6 +7,7 @@
 
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useEquipmentList } from '@/features/equipment/hooks/useEquipmentList'
+import { EquipmentCard } from '@/features/equipment/components/EquipmentCard'
 
 // 部品は src/features/equipment/components/ に置く
 export function EquipmentListPage() {
@@ -17,11 +18,11 @@ export function EquipmentListPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">設備一覧</h1>
-      <ul className="space-y-Z">
+      <h1 className="mb-4 text-2xl font-bold">設備一覧</h1>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((eq) => (
-          <li key={eq.id} className="rounded bg-white p-3 shadow-sm">
-            {eq.name}/{eq.line}/{eq.status}
+          <li key={eq.id}>
+            <EquipmentCard equipment={eq} />
           </li>
         ))}
       </ul>

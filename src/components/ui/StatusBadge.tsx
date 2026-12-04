@@ -4,9 +4,24 @@ type StatusBadgeProps = {
   status: EquipmentStatus
 }
 
-// TODO: 状態ごとに色と日本語ラベルを切り替える
-//   running → 稼働中（緑） / idle → 停止（灰） / error → 異常（赤） / maintenance → 保守中（黄）
-//   ヒント: Record<EquipmentStatus, { label: string; className: string }> で対応表を作る
+const STATUS_STYLE: Record<
+  EquipmentStatus,
+  { label: string; className: string }
+> = {
+  running: { label: '稼働中', className: 'bg-green-100 text-green-800' },
+  idle: { label: '停止', className: 'bg-gray-100 text-gray-800' },
+  error: { label: '異常', className: 'bg-red-100 text-red-800' },
+  maintenance: { label: '保守中', className: 'bg-yellow-100 text-yellow-800' },
+}
+
 export function StatusBadge({ status }: StatusBadgeProps) {
-  return <span>{status}</span>
+  const { label, className } = STATUS_STYLE[status]
+
+  return (
+    <span
+      className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}
+    >
+      {label}
+    </span>
+  )
 }
