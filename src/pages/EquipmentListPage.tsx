@@ -1,3 +1,4 @@
+// ④見せる係（まとめ役）: ②でデータを受け取り、③で計算し、④の部品に渡す
 // 画面2: 設備一覧（/equipment）
 // TODO:
 //  - 設備カードの一覧（名前・ライン・状態バッジ・本日の生産数）
@@ -7,18 +8,22 @@
 
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useEquipmentList } from '@/features/equipment/hooks/useEquipmentList'
+import { useSensorRecords } from '@/features/equipment/hooks/useSensorRecords'
 import { EquipmentCard } from '@/features/equipment/components/EquipmentCard'
 import { useSearchParams } from 'react-router'
 import { EquipmentFilters } from '@/features/equipment/components/EquipmentFilters'
+import { Link } from 'react-router'
 import {
   filterEquipment,
   type EquipmentFilter,
 } from '@/features/equipment/filterEquipment'
+import { calcTodayProduction } from '@/features/equipment/calcTodayProduction'
 
 // 部品は src/features/equipment/components/ に置く
 export function EquipmentListPage() {
   const { data, isLoading, error } = useEquipmentList()
   const [searchParams, setSearchParams] = useSearchParams()
+  const sensor = useSensorRecords()
 
   const filter: EquipmentFilter = {
     status: searchParams.get('status') ?? 'all',
@@ -37,10 +42,12 @@ export function EquipmentListPage() {
     setSearchParams(next)
   }
 
-  if (isLoading) return <LoadingSpinner />
+  if (isLoading || sensor.isLoading) return <LoadingSpinner />
   if (error) return <p className="text-red-600">{error}</p>
+  if (sensor.error) return <p className="text-red-600">{sensor.error}</p>
 
   const filtered = filterEquipment(data, filter)
+  const todayProduction = calcTodayProduction(sensor.data)
 
   return (
     <div>
@@ -61,7 +68,15 @@ export function EquipmentListPage() {
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((eq) => (
           <li key={eq.id}>
-            <EquipmentCard equipment={eq} />
+            <Link
+              to={`/equipment/${eq.id}`}
+              className="block rounded-lg transition hover:ring-2 hover:ring-slate-300"
+            >
+              <EquipmentCard
+                equipment={eq}
+                todayProduced={todayProduction[eq.id] ?? 0}
+              />
+            </Link>
           </li>
         ))}
       </ul>

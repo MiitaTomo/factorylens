@@ -1,3 +1,4 @@
+// ①作る係: 設備・センサー・アラートのダミーデータを作る
 import type {
   Alert,
   Equipment,

@@ -1,3 +1,4 @@
+// ③計算係: 条件（状態・ライン・名前）に合う設備だけを選ぶ
 import type { Equipment } from '@/types/domain'
 
 export type EquipmentFilter = {

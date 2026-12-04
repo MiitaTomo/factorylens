@@ -1,3 +1,4 @@
+// ②取る係: 設備データを取得して、画面に届ける（読み込み中・エラーも管理）
 import { useEffect, useState } from 'react'
 import { fetchEquipmentList } from '@/api/client'
 import type { Equipment } from '@/types/domain'

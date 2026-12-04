@@ -1,3 +1,4 @@
+// ②取る係: 少し待ってからデータを渡す（サーバーのふり）
 import {
   generateAlerts,
   generateEquipment,

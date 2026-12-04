@@ -1,3 +1,4 @@
+// ④見せる係: 設備の状態を色付きのバッジで表示する
 import type { EquipmentStatus } from '@/types/domain'
 
 type StatusBadgeProps = {

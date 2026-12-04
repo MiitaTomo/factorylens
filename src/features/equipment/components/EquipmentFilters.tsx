@@ -1,3 +1,4 @@
+// ④見せる係: 絞り込みの選択欄と検索欄（選ばれたら親に onChange で知らせる）
 import type { EquipmentFilter } from '../filterEquipment'
 
 type EquipmentFiltersProps = {
