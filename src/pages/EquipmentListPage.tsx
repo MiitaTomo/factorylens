@@ -4,11 +4,27 @@
 //  - フィルタ: 状態・ライン / 名前検索 / 並び替え（名前順・生産数順）
 //  - フィルタ条件は useSearchParams で URL のクエリに持たせる（?status=error&line=A）
 //  - カードをクリックすると /equipment/:id へ移動
+
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { useEquipmentList } from '@/features/equipment/hooks/useEquipmentList'
+
 // 部品は src/features/equipment/components/ に置く
 export function EquipmentListPage() {
+  const { data, isLoading, error } = useEquipmentList()
+
+  if (isLoading) return <LoadingSpinner />
+  if (error) return <p className="text-red-600">{error}</p>
+
   return (
     <div>
       <h1 className="text-2xl font-bold">設備一覧</h1>
+      <ul className="space-y-Z">
+        {data.map((eq) => (
+          <li key={eq.id} className="rounded bg-white p-3 shadow-sm">
+            {eq.name}/{eq.line}/{eq.status}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
