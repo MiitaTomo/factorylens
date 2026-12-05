@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { fetchSensorRecords } from '@/api/client'
 import type { SensorRecord } from '@/types/domain'
 
-export function useSensorRecords() {
+export function useSensorRecords(equipmentId?: string) {
   const [data, setData] = useState<SensorRecord[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -11,7 +11,7 @@ export function useSensorRecords() {
   useEffect(() => {
     let ignore = false
 
-    fetchSensorRecords()
+    fetchSensorRecords(equipmentId)
       .then((result) => {
         if (!ignore) setData(result)
       })
@@ -25,7 +25,7 @@ export function useSensorRecords() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [equipmentId])
 
   return { data, isLoading, error }
 }

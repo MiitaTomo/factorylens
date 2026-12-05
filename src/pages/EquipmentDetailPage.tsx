@@ -1,4 +1,10 @@
-import { useParams } from 'react-router'
+// ④見せる係（まとめ役）: URL の id で設備とセンサーデータを受け取り、詳細を表示する
+import { Link, useParams } from 'react-router'
+import { useEquipment } from '@/features/equipment/hooks/useEquipment'
+import { useSensorRecords } from '@/features/equipment/hooks/useSensorRecords'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { formatDate } from '@/utils/format'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 
 // 画面3: 設備詳細（/equipment/:id）
 // TODO:
@@ -9,12 +15,47 @@ import { useParams } from 'react-router'
 //  - 期間切り替え: 24時間 / 7日間
 //  - 存在しない id の場合は「設備が見つかりません」と表示
 export function EquipmentDetailPage() {
-  const { id } = useParams()
+  const id = useParams().id ?? ''
+  const equipment = useEquipment(id)
+  const sensor = useSensorRecords(id)
+
+  if (equipment.isLoading || sensor.isLoading) return <LoadingSpinner />
+  if (equipment.error) return <p className="text-red-600">{equipment.error}</p>
+  if (sensor.error) return <p className="text-red-600">{sensor.error}</p>
+  if (!equipment.data)
+    return (
+      <div>
+        <p>設備が見つかりません</p>
+        <Link
+          to={'/equipment'}
+          className="text-sm text-blue-600 hover:underline"
+        >
+          ← 設備一覧へ戻る
+        </Link>
+      </div>
+    )
+  const eq = equipment.data
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">設備詳細</h1>
-      <p className="text-slate-500">設備ID: {id}</p>
+      <Link to='/equipment' className="text-sm text-blue-600 hover:underline">
+        ← 設備一覧へ戻る
+      </Link>
+      <div>
+        <div className="flex items-center gap-2">
+          <div className="text-2xl font-bold">{eq.name}</div>
+          <StatusBadge status={eq.status} />
+        </div>
+        <div className="text-sm text-slate-500">
+          {eq.type}・{eq.line}ライン
+        </div>
+        <div className="text-sm text-slate-500">
+          最終保守: {formatDate(eq.lastMaintenanceAt)}
+        </div>
+      </div>
+      <p className="mt-4 text-sm text-slate-500">
+        センサーデータ: {sensor.data.length}件
+      </p>
     </div>
   )
 }
