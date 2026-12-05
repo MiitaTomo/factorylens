@@ -18,6 +18,7 @@ import {
   type EquipmentFilter,
 } from '@/features/equipment/filterEquipment'
 import { calcTodayProduction } from '@/features/equipment/calcTodayProduction'
+import { sortEquipment } from '@/features/equipment/sortEquipment'
 
 // 部品は src/features/equipment/components/ に置く
 export function EquipmentListPage() {
@@ -29,6 +30,7 @@ export function EquipmentListPage() {
     status: searchParams.get('status') ?? 'all',
     line: searchParams.get('line') ?? 'all',
     keyword: searchParams.get('q') ?? '',
+    sort: searchParams.get('sort') ?? 'name',
   }
 
   function handleChange(key: keyof EquipmentFilter, value: string) {
@@ -48,6 +50,7 @@ export function EquipmentListPage() {
 
   const filtered = filterEquipment(data, filter)
   const todayProduction = calcTodayProduction(sensor.data)
+  const sorted = sortEquipment(filtered, filter.sort, todayProduction)
 
   return (
     <div>
@@ -66,7 +69,7 @@ export function EquipmentListPage() {
       )}
 
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((eq) => (
+        {sorted.map((eq) => (
           <li key={eq.id}>
             <Link
               to={`/equipment/${eq.id}`}

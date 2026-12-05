@@ -5,6 +5,7 @@ export type EquipmentFilter = {
   status: string
   line: string
   keyword: string
+  sort: string
 }
 
 export function filterEquipment(

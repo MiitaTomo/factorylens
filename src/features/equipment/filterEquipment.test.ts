@@ -9,6 +9,7 @@ describe('filterEquipment', () => {
       status: 'all',
       line: 'all',
       keyword: '',
+      sort: 'name',
     })
     expect(result).toHaveLength(12)
   })
@@ -18,6 +19,7 @@ describe('filterEquipment', () => {
       status: 'all',
       line: 'A',
       keyword: '',
+      sort: 'name',
     })
     expect(result).toHaveLength(4)
     result.forEach((eq) => {
@@ -30,6 +32,7 @@ describe('filterEquipment', () => {
       status: 'all',
       line: 'all',
       keyword: 'プレス',
+      sort: 'name',
     })
     expect(result).toHaveLength(3)
   })
@@ -39,6 +42,7 @@ describe('filterEquipment', () => {
       status: 'all',
       line: 'B',
       keyword: 'ロボット',
+      sort: 'name',
     })
     expect(result).toHaveLength(1)
     result.forEach((eq) => {

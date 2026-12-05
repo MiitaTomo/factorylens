@@ -39,6 +39,15 @@ export function EquipmentFilters({ filter, onChange }: EquipmentFiltersProps) {
         onChange={(e) => onChange('keyword', e.target.value)}
         className="rounded border border-slate-300 bg-white px-2 py-1"
       />
+
+      <select
+        value={filter.sort}
+        onChange={(e) => onChange('sort', e.target.value)}
+        className="rounded border border-slate-300 bg-white px-2 py-1"
+      >
+        <option value="name">名前順</option>
+        <option value="produced">生産量順</option>
+      </select>
     </div>
   )
 }
