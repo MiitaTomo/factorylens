@@ -12,6 +12,8 @@ import { useState } from 'react'
 import { filterByPeriod } from '@/features/equipment/filterByPeriod'
 import { ProductionBarChart } from '@/features/equipment/components/ProductionBarChart'
 import { PeriodToggle } from '@/features/equipment/components/PeriodToggle'
+import { useAlerts } from '@/features/alerts/hooks/useAlerts'
+import { AlertHistory } from '@/features/alerts/components/AlertHistory'
 
 // 画面3: 設備詳細（/equipment/:id）
 // TODO:
@@ -26,11 +28,15 @@ export function EquipmentDetailPage() {
   const id = useParams().id ?? ''
   const equipment = useEquipment(id)
   const sensor = useSensorRecords(id)
+  const alerts = useAlerts(id)
   const [period, setPeriod] = useState(24)
 
-  if (equipment.isLoading || sensor.isLoading) return <LoadingSpinner />
+  if (equipment.isLoading || sensor.isLoading || alerts.isLoading)
+    return <LoadingSpinner />
   if (equipment.error) return <p className="text-red-600">{equipment.error}</p>
   if (sensor.error) return <p className="text-red-600">{sensor.error}</p>
+  if (alerts.error) return <p className="text-red-600">{alerts.error}</p>
+
   if (!equipment.data)
     return (
       <div>
@@ -80,6 +86,9 @@ export function EquipmentDetailPage() {
       </div>
       <div className="mt-4">
         <ProductionBarChart data={chartData} />
+      </div>
+      <div className="mt-4">
+        <AlertHistory alerts={alerts.data} />
       </div>
     </div>
   )

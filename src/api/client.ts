@@ -43,7 +43,10 @@ export async function fetchSensorRecords(
   return sensorData.filter((r) => r.equipmentId === equipmentId)
 }
 
-export async function fetchAlerts(): Promise<Alert[]> {
+export async function fetchAlerts(equipmentId?: string): Promise<Alert[]> {
   await delay()
-  return alertData
+  if (equipmentId === undefined) {
+    return alertData
+  }
+  return alertData.filter((a) => a.equipmentId === equipmentId)
 }

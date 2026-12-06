@@ -2,6 +2,7 @@ import {
   fetchEquipment,
   fetchEquipmentList,
   fetchSensorRecords,
+  fetchAlerts,
 } from './client'
 
 describe('api/client', () => {
@@ -23,6 +24,13 @@ describe('api/client', () => {
   it('A-01 を指定したセンサーデータは168件で、全部 equipmentId が A-01', async () => {
     const records = await fetchSensorRecords('A-01')
     expect(records).toHaveLength(168)
+    records.forEach((r) => {
+      expect(r.equipmentId).toBe('A-01')
+    })
+  })
+
+  it('A-01 を指定したアラートは、全部 equipmentId が A-01', async () => {
+    const records = await fetchAlerts('A-01')
     records.forEach((r) => {
       expect(r.equipmentId).toBe('A-01')
     })
