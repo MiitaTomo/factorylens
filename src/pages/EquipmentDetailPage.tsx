@@ -5,6 +5,9 @@ import { useSensorRecords } from '@/features/equipment/hooks/useSensorRecords'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { formatDate } from '@/utils/format'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { toChartData } from '@/features/equipment/toChartData'
+import { SensorLineChart } from '@/features/equipment/components/SensorLineChart'
+import { TEMPERATURE_THRESHOLD, VIBRATION_THRESHOLD } from '@/mocks/generators'
 
 // 画面3: 設備詳細（/equipment/:id）
 // TODO:
@@ -26,19 +29,17 @@ export function EquipmentDetailPage() {
     return (
       <div>
         <p>設備が見つかりません</p>
-        <Link
-          to={'/equipment'}
-          className="text-sm text-blue-600 hover:underline"
-        >
+        <Link to="/equipment" className="text-sm text-blue-600 hover:underline">
           ← 設備一覧へ戻る
         </Link>
       </div>
     )
   const eq = equipment.data
+  const chartData = toChartData(sensor.data)
 
   return (
     <div>
-      <Link to='/equipment' className="text-sm text-blue-600 hover:underline">
+      <Link to="/equipment" className="text-sm text-blue-600 hover:underline">
         ← 設備一覧へ戻る
       </Link>
       <div>
@@ -53,9 +54,21 @@ export function EquipmentDetailPage() {
           最終保守: {formatDate(eq.lastMaintenanceAt)}
         </div>
       </div>
-      <p className="mt-4 text-sm text-slate-500">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         センサーデータ: {sensor.data.length}件
-      </p>
+        <SensorLineChart
+          title="温度（℃）"
+          data={chartData}
+          dataKey="temperature"
+          threshold={TEMPERATURE_THRESHOLD}
+        />
+        <SensorLineChart
+          title="振動（mm/s）"
+          data={chartData}
+          dataKey="vibration"
+          threshold={VIBRATION_THRESHOLD}
+        />
+      </div>
     </div>
   )
 }
