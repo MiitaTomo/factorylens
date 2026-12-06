@@ -8,6 +8,10 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { toChartData } from '@/features/equipment/toChartData'
 import { SensorLineChart } from '@/features/equipment/components/SensorLineChart'
 import { TEMPERATURE_THRESHOLD, VIBRATION_THRESHOLD } from '@/mocks/generators'
+import { useState } from 'react'
+import { filterByPeriod } from '@/features/equipment/filterByPeriod'
+import { ProductionBarChart } from '@/features/equipment/components/ProductionBarChart'
+import { PeriodToggle } from '@/features/equipment/components/PeriodToggle'
 
 // 画面3: 設備詳細（/equipment/:id）
 // TODO:
@@ -17,10 +21,12 @@ import { TEMPERATURE_THRESHOLD, VIBRATION_THRESHOLD } from '@/mocks/generators'
 //  - この設備のアラート履歴
 //  - 期間切り替え: 24時間 / 7日間
 //  - 存在しない id の場合は「設備が見つかりません」と表示
+
 export function EquipmentDetailPage() {
   const id = useParams().id ?? ''
   const equipment = useEquipment(id)
   const sensor = useSensorRecords(id)
+  const [period, setPeriod] = useState(24)
 
   if (equipment.isLoading || sensor.isLoading) return <LoadingSpinner />
   if (equipment.error) return <p className="text-red-600">{equipment.error}</p>
@@ -35,7 +41,7 @@ export function EquipmentDetailPage() {
       </div>
     )
   const eq = equipment.data
-  const chartData = toChartData(sensor.data)
+  const chartData = toChartData(filterByPeriod(sensor.data, period))
 
   return (
     <div>
@@ -53,9 +59,12 @@ export function EquipmentDetailPage() {
         <div className="text-sm text-slate-500">
           最終保守: {formatDate(eq.lastMaintenanceAt)}
         </div>
+        <div className="mt-4">
+          <PeriodToggle value={period} onChange={setPeriod} />
+        </div>
       </div>
+
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        センサーデータ: {sensor.data.length}件
         <SensorLineChart
           title="温度（℃）"
           data={chartData}
@@ -68,6 +77,9 @@ export function EquipmentDetailPage() {
           dataKey="vibration"
           threshold={VIBRATION_THRESHOLD}
         />
+      </div>
+      <div className="mt-4">
+        <ProductionBarChart data={chartData} />
       </div>
     </div>
   )

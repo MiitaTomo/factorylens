@@ -6,6 +6,8 @@ export type ChartPoint = {
   time: string
   temperature: number
   vibration: number
+  produced: number
+  defects: number
 }
 
 export function toChartData(records: SensorRecord[]): ChartPoint[] {
@@ -13,5 +15,7 @@ export function toChartData(records: SensorRecord[]): ChartPoint[] {
     time: formatDateTime(r.timestamp),
     temperature: r.temperature,
     vibration: r.vibration,
+    produced: r.produced,
+    defects: r.defects,
   }))
 }
