@@ -6,9 +6,14 @@ import { formatDateTime } from '@/utils/format'
 type AlertTableProps = {
   alerts: Alert[]
   equipmentList: Equipment[]
+  onResolve: (id: string) => void
 }
 
-export function AlertTable({ alerts, equipmentList }: AlertTableProps) {
+export function AlertTable({
+  alerts,
+  equipmentList,
+  onResolve,
+}: AlertTableProps) {
   return (
     <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
       <table className="w-full text-left text-sm">
@@ -47,6 +52,15 @@ export function AlertTable({ alerts, equipmentList }: AlertTableProps) {
                   >
                     {a.resolved ? '対応済み' : '未対応'}
                   </span>
+                  {!a.resolved && (
+                    <button
+                      type="button"
+                      onClick={() => onResolve(a.id)}
+                      className="ml-2 rounded border border-slate-300 px-2 py-0.5 text-xs hover:bg-slate-100"
+                    >
+                      対応済みにする
+                    </button>
+                  )}
                 </td>
               </tr>
             )

@@ -53,6 +53,6 @@ describe('filterAlerts', () => {
       status: 'resolved',
     })
     expect(result).toHaveLength(1)
-    expect(result[0].id).toBe('ALT-002') 
+    expect(result[0].id).toBe('ALT-002')
   })
 })

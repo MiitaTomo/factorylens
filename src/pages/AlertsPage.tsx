@@ -13,11 +13,14 @@ import { useSearchParams } from 'react-router'
 import { filterAlerts } from '@/features/alerts/filterAlerts'
 import type { AlertFilter } from '@/features/alerts/filterAlerts'
 import { AlertFilters } from '@/features/alerts/components/AlertFilters'
+import { useResolvedIds } from '@/features/alerts/hooks/useResolvedIds'
+import { applyResolved } from '@/features/alerts/applyResolved'
 
 export function AlertsPage() {
   const alerts = useAlerts()
   const equipment = useEquipmentList()
   const [searchParams, setSearchParams] = useSearchParams()
+  const resolved = useResolvedIds()
 
   if (equipment.isLoading || alerts.isLoading) return <LoadingSpinner />
   if (equipment.error) return <p className="text-red-600">{equipment.error}</p>
@@ -28,7 +31,8 @@ export function AlertsPage() {
     status: searchParams.get('status') ?? 'all',
   }
 
-  const filtered = filterAlerts(alerts.data, filter)
+  const merged = applyResolved(alerts.data, resolved.ids)
+  const filtered = filterAlerts(merged, filter)
 
   function handleChange(key: keyof AlertFilter, value: string) {
     const next = new URLSearchParams(searchParams)
@@ -56,7 +60,11 @@ export function AlertsPage() {
       )}
 
       <div className="mt-4">
-        <AlertTable alerts={filtered} equipmentList={equipment.data} />
+        <AlertTable
+          alerts={filtered}
+          equipmentList={equipment.data}
+          onResolve={resolved.markResolved}
+        />
       </div>
     </div>
   )
