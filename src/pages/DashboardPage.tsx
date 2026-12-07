@@ -1,3 +1,4 @@
+// ④見せる係（まとめ役）: 全体のデータを受け取り、KPI やグラフに渡す
 // 画面1: ダッシュボード（/）
 // TODO:
 //  - KPIカード×4: 本日の生産数（目標比 %）/ 稼働率 / 不良率 / 未対応アラート件数
@@ -6,11 +7,63 @@
 //  - ドーナツグラフ: 設備状態の内訳
 //  - 最新アラート5件（クリックで /alerts へ）
 //  - 期間切り替え: 今日 / 7日間
-// 部品は src/features/dashboard/components/ に、集計ロジックは hooks/ に置く
+
+import { useAlerts } from '@/features/alerts/hooks/useAlerts'
+import { useResolvedIds } from '@/features/alerts/hooks/useResolvedIds'
+import { useEquipmentList } from '@/features/equipment/hooks/useEquipmentList'
+import { useSensorRecords } from '@/features/equipment/hooks/useSensorRecords'
+import { useState } from 'react'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { filterByPeriod } from '@/features/equipment/filterByPeriod'
+import { applyResolved } from '@/features/alerts/applyResolved'
+import { calcKpis } from '@/features/dashboard/calcKpis'
+import { PeriodToggle } from '@/features/equipment/components/PeriodToggle'
+import { KpiCard } from '@/features/dashboard/components/KpiCard'
+import { formatNumber, formatPercent } from '@/utils/format'
+
+// 部品は src/features/dashboard/components/ に、計算は src/features/dashboard/ に置く
+
 export function DashboardPage() {
+  const sensor = useSensorRecords()
+  const equipment = useEquipmentList()
+  const alerts = useAlerts()
+  const resolved = useResolvedIds()
+  const [period, setPeriod] = useState(24)
+
+  if (equipment.isLoading || alerts.isLoading || sensor.isLoading)
+    return <LoadingSpinner />
+  if (equipment.error) return <p className="text-red-600">{equipment.error}</p>
+  if (alerts.error) return <p className="text-red-600">{alerts.error}</p>
+  if (sensor.error) return <p className="text-red-600">{sensor.error}</p>
+
+  const records = filterByPeriod(sensor.data, period)
+  const mergedAlerts = applyResolved(alerts.data, resolved.ids)
+  const kpis = calcKpis(records, equipment.data, mergedAlerts)
+
   return (
     <div>
-      <h1 className="text-2xl font-bold">ダッシュボード</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">ダッシュボード</h1>
+        <PeriodToggle value={period} onChange={setPeriod} />
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label="生産数"
+          value={formatNumber(kpis.produced)}
+          sub={`目標比 ${formatPercent(kpis.achievementRate)}`}
+        />
+
+        <KpiCard
+          label="稼働率"
+          value={formatPercent(kpis.operatingRate)}
+          sub={`${equipment.data.length}台中 ${kpis.runningCount}台稼働`}
+        />
+
+        <KpiCard label="不良率" value={formatPercent(kpis.defectRate)} />
+
+        <KpiCard label="未対応アラート" value={`${kpis.unresolvedCount}件`} />
+      </div>
     </div>
   )
 }

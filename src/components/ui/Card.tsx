@@ -1,3 +1,4 @@
+// ④見せる係: 白い背景・角丸・影のついたカードの外枠（中身は children で受け取る）
 import type { ReactNode } from 'react'
 
 type CardProps = {
@@ -5,11 +6,10 @@ type CardProps = {
   children: ReactNode
 }
 
-// TODO: KPIカードやグラフの外枠に使う汎用カード。見た目を整える
 export function Card({ title, children }: CardProps) {
   return (
-    <section>
-      {title && <h2>{title}</h2>}
+    <section className="rounded-lg bg-white p-4 shadow-sm">
+      {title && <h2 className="mb-2 font-bold">{title}</h2>}
       {children}
     </section>
   )
