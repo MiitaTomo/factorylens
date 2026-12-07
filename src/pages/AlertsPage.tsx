@@ -9,20 +9,54 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useAlerts } from '@/features/alerts/hooks/useAlerts'
 import { useEquipmentList } from '@/features/equipment/hooks/useEquipmentList'
 import { AlertTable } from '@/features/alerts/components/AlertTable'
+import { useSearchParams } from 'react-router'
+import { filterAlerts } from '@/features/alerts/filterAlerts'
+import type { AlertFilter } from '@/features/alerts/filterAlerts'
+import { AlertFilters } from '@/features/alerts/components/AlertFilters'
 
 export function AlertsPage() {
   const alerts = useAlerts()
   const equipment = useEquipmentList()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   if (equipment.isLoading || alerts.isLoading) return <LoadingSpinner />
   if (equipment.error) return <p className="text-red-600">{equipment.error}</p>
   if (alerts.error) return <p className="text-red-600">{alerts.error}</p>
 
+  const filter: AlertFilter = {
+    severity: searchParams.get('severity') ?? 'all',
+    status: searchParams.get('status') ?? 'all',
+  }
+
+  const filtered = filterAlerts(alerts.data, filter)
+
+  function handleChange(key: keyof AlertFilter, value: string) {
+    const next = new URLSearchParams(searchParams)
+    if (value === 'all' || value === '') {
+      next.delete(key)
+    } else {
+      next.set(key, value)
+    }
+    setSearchParams(next)
+  }
+
   return (
     <div>
       <h1 className="text-2xl font-bold">アラート</h1>
+
       <div className="mt-4">
-        <AlertTable alerts={alerts.data} equipmentList={equipment.data} />
+        <AlertFilters filter={filter} onChange={handleChange} />
+      </div>
+
+      <p className="mb-2 text-sm text-slate-500">
+        {alerts.data.length}件中 {filtered.length}件
+      </p>
+      {filtered.length === 0 && (
+        <p className="py-8 text-center text-slate-500">アラートがありません</p>
+      )}
+
+      <div className="mt-4">
+        <AlertTable alerts={filtered} equipmentList={equipment.data} />
       </div>
     </div>
   )
