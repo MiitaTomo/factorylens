@@ -57,6 +57,6 @@ describe('groupByLine', () => {
     const result = groupByLine(records, equipments)
     const producedC = result.find((r) => r.line === 'Cライン')
     expect(producedC?.produced).toBe(0)
-    expect(result).toHaveLength(3) 
+    expect(result).toHaveLength(3)
   })
 })

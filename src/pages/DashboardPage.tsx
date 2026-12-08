@@ -1,12 +1,5 @@
 // ④見せる係（まとめ役）: 全体のデータを受け取り、KPI やグラフに渡す
 // 画面1: ダッシュボード（/）
-// TODO:
-//  - KPIカード×4: 本日の生産数（目標比 %）/ 稼働率 / 不良率 / 未対応アラート件数
-//  - 折れ線グラフ: 時間別の生産数（実績と目標）
-//  - 棒グラフ: ライン別の生産数
-//  - ドーナツグラフ: 設備状態の内訳
-//  - 最新アラート5件（クリックで /alerts へ）
-//  - 期間切り替え: 今日 / 7日間
 
 import { useAlerts } from '@/features/alerts/hooks/useAlerts'
 import { useResolvedIds } from '@/features/alerts/hooks/useResolvedIds'
@@ -26,6 +19,8 @@ import { groupByLine } from '@/features/dashboard/groupByLine'
 import { countByStatus } from '@/features/dashboard/countByStatus'
 import { LineProductionChart } from '@/features/dashboard/components/LineProductionChart'
 import { StatusDonutChart } from '@/features/dashboard/components/StatusDonutChart'
+import { latestAlerts } from '@/features/dashboard/latestAlerts'
+import { RecentAlerts } from '@/features/dashboard/components/RecentAlerts'
 
 // 部品は src/features/dashboard/components/ に、計算は src/features/dashboard/ に置く
 
@@ -48,6 +43,7 @@ export function DashboardPage() {
   const hourly = groupByHour(records)
   const byLine = groupByLine(records, equipment.data)
   const byStatus = countByStatus(equipment.data)
+  const recent = latestAlerts(mergedAlerts)
 
   return (
     <div>
@@ -79,6 +75,9 @@ export function DashboardPage() {
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <LineProductionChart data={byLine} />
         <StatusDonutChart data={byStatus} />
+      </div>
+      <div className="mt-4">
+        <RecentAlerts alerts={recent} equipmentList={equipment.data} />
       </div>
     </div>
   )
