@@ -14,6 +14,8 @@ import { ProductionBarChart } from '@/features/equipment/components/ProductionBa
 import { PeriodToggle } from '@/features/equipment/components/PeriodToggle'
 import { useAlerts } from '@/features/alerts/hooks/useAlerts'
 import { AlertHistory } from '@/features/alerts/components/AlertHistory'
+import { useResolvedIds } from '@/features/alerts/hooks/useResolvedIds'
+import { applyResolved } from '@/features/alerts/applyResolved'
 
 // 画面3: 設備詳細（/equipment/:id）
 // TODO:
@@ -30,6 +32,7 @@ export function EquipmentDetailPage() {
   const sensor = useSensorRecords(id)
   const alerts = useAlerts(id)
   const [period, setPeriod] = useState(24)
+  const resolved = useResolvedIds()
 
   if (equipment.isLoading || sensor.isLoading || alerts.isLoading)
     return <LoadingSpinner />
@@ -48,6 +51,7 @@ export function EquipmentDetailPage() {
     )
   const eq = equipment.data
   const chartData = toChartData(filterByPeriod(sensor.data, period))
+  const mergedAlerts = applyResolved(alerts.data, resolved.ids)
 
   return (
     <div>
@@ -88,7 +92,7 @@ export function EquipmentDetailPage() {
         <ProductionBarChart data={chartData} />
       </div>
       <div className="mt-4">
-        <AlertHistory alerts={alerts.data} />
+        <AlertHistory alerts={mergedAlerts} />
       </div>
     </div>
   )
