@@ -22,6 +22,10 @@ import { KpiCard } from '@/features/dashboard/components/KpiCard'
 import { formatNumber, formatPercent } from '@/utils/format'
 import { groupByHour } from '@/features/dashboard/groupByHour'
 import { ProductionTrendChart } from '@/features/dashboard/components/ProductionTrendChart'
+import { groupByLine } from '@/features/dashboard/groupByLine'
+import { countByStatus } from '@/features/dashboard/countByStatus'
+import { LineProductionChart } from '@/features/dashboard/components/LineProductionChart'
+import { StatusDonutChart } from '@/features/dashboard/components/StatusDonutChart'
 
 // 部品は src/features/dashboard/components/ に、計算は src/features/dashboard/ に置く
 
@@ -42,6 +46,8 @@ export function DashboardPage() {
   const mergedAlerts = applyResolved(alerts.data, resolved.ids)
   const kpis = calcKpis(records, equipment.data, mergedAlerts)
   const hourly = groupByHour(records)
+  const byLine = groupByLine(records, equipment.data)
+  const byStatus = countByStatus(equipment.data)
 
   return (
     <div>
@@ -69,6 +75,10 @@ export function DashboardPage() {
       </div>
       <div className="mt-4">
         <ProductionTrendChart data={hourly} />
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <LineProductionChart data={byLine} />
+        <StatusDonutChart data={byStatus} />
       </div>
     </div>
   )
