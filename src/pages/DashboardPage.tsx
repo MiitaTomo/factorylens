@@ -20,6 +20,8 @@ import { calcKpis } from '@/features/dashboard/calcKpis'
 import { PeriodToggle } from '@/features/equipment/components/PeriodToggle'
 import { KpiCard } from '@/features/dashboard/components/KpiCard'
 import { formatNumber, formatPercent } from '@/utils/format'
+import { groupByHour } from '@/features/dashboard/groupByHour'
+import { ProductionTrendChart } from '@/features/dashboard/components/ProductionTrendChart'
 
 // 部品は src/features/dashboard/components/ に、計算は src/features/dashboard/ に置く
 
@@ -39,6 +41,7 @@ export function DashboardPage() {
   const records = filterByPeriod(sensor.data, period)
   const mergedAlerts = applyResolved(alerts.data, resolved.ids)
   const kpis = calcKpis(records, equipment.data, mergedAlerts)
+  const hourly = groupByHour(records)
 
   return (
     <div>
@@ -63,6 +66,9 @@ export function DashboardPage() {
         <KpiCard label="不良率" value={formatPercent(kpis.defectRate)} />
 
         <KpiCard label="未対応アラート" value={`${kpis.unresolvedCount}件`} />
+      </div>
+      <div className="mt-4">
+        <ProductionTrendChart data={hourly} />
       </div>
     </div>
   )
