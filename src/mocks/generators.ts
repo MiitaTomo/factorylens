@@ -7,6 +7,7 @@ import type {
   SensorRecord,
   AlertSeverity,
 } from '@/types/domain'
+import { createRandom } from './random'
 
 // ダミーデータの生成。実在の工場・設備名は使わないこと
 
@@ -31,6 +32,9 @@ const STATUSES: EquipmentStatus[] = [
 
 export const TEMPERATURE_THRESHOLD = 75 // ℃
 export const VIBRATION_THRESHOLD = 4.5 // mm/s
+
+const SEED = 42
+const random = createRandom(SEED)
 
 const SEVERITIES: AlertSeverity[] = [
   'critical',
@@ -59,7 +63,7 @@ const ALERT_MESSAGES: Record<AlertSeverity, string[]> = {
 }
 
 function pickRandom<T>(items: T[]): T {
-  return items[Math.floor(Math.random() * items.length)]
+  return items[Math.floor(random() * items.length)]
 }
 
 function daysAgo(days: number): string {
@@ -69,7 +73,7 @@ function daysAgo(days: number): string {
 }
 
 export function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min
+  return Math.floor(random() * (max - min + 1)) + min
 }
 
 function round1(value: number): number {
@@ -96,7 +100,7 @@ export function generateEquipment(): Equipment[] {
         type: type,
         line: line,
         status: pickRandom(STATUSES),
-        lastMaintenanceAt: daysAgo(Math.floor(Math.random() * 30) + 1),
+        lastMaintenanceAt: daysAgo(Math.floor(random() * 30) + 1),
       })
     })
   })
@@ -110,15 +114,11 @@ export function generateSensorRecords(equipment: Equipment[]): SensorRecord[] {
   const result: SensorRecord[] = []
   equipment.forEach((eq) => {
     for (let h = HOURS - 1; h >= 0; h--) {
-      const isTempSpike = Math.random() < 0.05
-      const temperature = isTempSpike
-        ? randomInt(76, 85)
-        : 55 + Math.random() * 10
+      const isTempSpike = random() < 0.05
+      const temperature = isTempSpike ? randomInt(76, 85) : 55 + random() * 10
 
       const vibration =
-        Math.random() < 0.03
-          ? 4.6 + Math.random() * 1.4
-          : 1.5 + Math.random() * 1.5
+        random() < 0.03 ? 4.6 + random() * 1.4 : 1.5 + random() * 1.5
 
       const produced = randomInt(100, 130)
 
@@ -150,7 +150,7 @@ export function generateAlerts(equipment: Equipment[]): Alert[] {
       severity,
       message: pickRandom(ALERT_MESSAGES[severity]),
       occurredAt: hoursAgo(randomInt(0, HOURS - 1)),
-      resolved: Math.random() < 0.7,
+      resolved: random() < 0.7,
     })
   }
 
