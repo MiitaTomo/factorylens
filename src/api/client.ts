@@ -13,6 +13,7 @@ import { type Alert, type Equipment, type SensorRecord } from '@/types/domain'
 const equipmentData = generateEquipment()
 const sensorData = generateSensorRecords(equipmentData)
 const alertData = generateAlerts(equipmentData)
+export const lastUpdatedAt = new Date().toISOString()
 
 function delay(): Promise<void> {
   const ms = randomInt(300, 800)
