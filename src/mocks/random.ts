@@ -1,0 +1,13 @@
+// ①作る係の道具: 同じ種（seed）からは、毎回同じ順番の乱数を作る
+
+export function createRandom(seed: number): () => number {
+  let state = seed
+
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
