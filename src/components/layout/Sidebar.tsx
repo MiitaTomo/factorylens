@@ -1,3 +1,4 @@
+// ④見せる係: ページを移動するメニュー（スマホ: 上に横並び / PC: 左に縦並び）
 import { NavLink } from 'react-router'
 
 const navItems = [
@@ -8,10 +9,10 @@ const navItems = [
 
 export function Sidebar() {
   return (
-    <aside className="w-56 shrink-0 bg-slate-900 p-4 text-slate-100">
-      <p className="mb-6 text-lg font-bold">FactoryLens</p>
+    <aside className="w-full shrink-0 bg-slate-900 p-4 text-slate-100 md:w-56">
+      <p className="mb-3 text-lg font-bold md:mb-6">FactoryLens</p>
       <nav>
-        <ul className="space-y-1">
+        <ul className="flex gap-1 md:block md:space-y-1">
           {navItems.map((item) => (
             <li key={item.to}>
               <NavLink

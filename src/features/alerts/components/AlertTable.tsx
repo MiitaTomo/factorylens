@@ -16,8 +16,11 @@ export function AlertTable({
 }: AlertTableProps) {
   return (
     <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+      <table className="w-full min-w-[640px] text-left text-sm">
+        <thead
+          className="border-b border-slate-200 bg-slate-50 text-slate-500"
+          whitespace-nowrap
+        >
           <tr>
             <th className="px-4 py-2">発生日時</th>
             <th className="px-4 py-2">設備</th>
@@ -56,7 +59,7 @@ export function AlertTable({
                     <button
                       type="button"
                       onClick={() => onResolve(a.id)}
-                      className="ml-2 rounded border border-slate-300 px-2 py-0.5 text-xs hover:bg-slate-100"
+                      className="ml-2 rounded border border-slate-300 px-2 py-0.5 text-xs whitespace-nowrap hover:bg-slate-100"
                     >
                       対応済みにする
                     </button>
